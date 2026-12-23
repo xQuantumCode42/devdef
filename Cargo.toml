@@ -1,0 +1,16 @@
+[package]
+name = "devdef"
+version = "0.1.0"
+edition = "2021"
+description = "Sync personal Markdown conventions across coding agents"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+dialoguer = "0.12"
+dirs = "6"
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+similar = "2"
+shell-words = "1"
+tempfile = "3"
