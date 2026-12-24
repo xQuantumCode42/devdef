@@ -1,0 +1,32 @@
+{
+  "name": "devdef",
+  "version": "0.2.0",
+  "description": "Sync personal Markdown conventions across coding agents",
+  "bin": {
+    "devdef": "npm/bin/devdef.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xQuantumCode42/devdef.git"
+  },
+  "files": [
+    "npm/bin/",
+    "npm/platforms.json",
+    "native/",
+    "readme-zh.md"
+  ],
+  "scripts": {
+    "test": "node --test npm/*.test.cjs",
+    "pack:local": "node scripts/pack.cjs --local",
+    "pack:release": "node scripts/pack.cjs",
+    "prepack": "node scripts/validate-package.cjs"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public",
+    "tag": "latest"
+  }
+}

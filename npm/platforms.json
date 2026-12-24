@@ -1,0 +1,8 @@
+{
+  "win32-x64": { "target": "x86_64-pc-windows-msvc", "file": "devdef.exe" },
+  "win32-arm64": { "target": "aarch64-pc-windows-msvc", "file": "devdef.exe" },
+  "darwin-x64": { "target": "x86_64-apple-darwin", "file": "devdef" },
+  "darwin-arm64": { "target": "aarch64-apple-darwin", "file": "devdef" },
+  "linux-x64": { "target": "x86_64-unknown-linux-musl", "file": "devdef" },
+  "linux-arm64": { "target": "aarch64-unknown-linux-musl", "file": "devdef" }
+}

@@ -1,0 +1,110 @@
+name: Build npm package
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            key: win32-x64
+            file: devdef.exe
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            key: win32-arm64
+            file: devdef.exe
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            key: darwin-x64
+            file: devdef
+          - os: macos-15
+            target: aarch64-apple-darwin
+            key: darwin-arm64
+            file: devdef
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+            key: linux-x64
+            file: devdef
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            key: linux-arm64
+            file: devdef
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y musl-tools
+          echo 'RUSTFLAGS=-C linker=musl-gcc' >> "$GITHUB_ENV"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: '"RUSTFLAGS=-C target-feature=+crt-static" >> $env:GITHUB_ENV'
+      - run: cargo build --locked --release --target ${{ matrix.target }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - shell: bash
+        run: |
+          mkdir -p native/${{ matrix.key }}
+          cp target/${{ matrix.target }}/release/${{ matrix.file }} native/${{ matrix.key }}/${{ matrix.file }}
+          chmod +x native/${{ matrix.key }}/${{ matrix.file }}
+          native/${{ matrix.key }}/${{ matrix.file }} --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.key }}
+          path: native/
+  package:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: native/
+          merge-multiple: true
+      - run: npm test
+      - run: npm run pack:release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: devdef-npm
+          path: dist/release/*.tgz
+  smoke:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm, macos-15-intel, macos-15, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: devdef-npm
+          path: package/
+      - shell: bash
+        run: |
+          set -euo pipefail
+          package=$(find "$GITHUB_WORKSPACE/package" -name '*.tgz' -print -quit)
+          prefix="$RUNNER_TEMP/devdef-install"
+          npm install --global --prefix "$prefix" --ignore-scripts --no-audit --no-fund "$package"
+          if [ "$RUNNER_OS" = Windows ]; then
+            bin="$prefix/devdef"
+          else
+            bin="$prefix/bin/devdef"
+          fi
+          cd "$RUNNER_TEMP"
+          "$bin" --version
+          "$bin" --help

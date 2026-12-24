@@ -6,13 +6,32 @@
 
 ## 安裝
 
-先安裝 [Rust](https://www.rust-lang.org/tools/install)，再於 DevDef 原始碼目錄執行：
+先安裝 [Node.js 22 或更新版本](https://nodejs.org/en/download)，其中已包含 npm。不需要安裝 Rust，也不需要下載 DevDef 原始碼。
+
+在任意目錄執行：
 
 ```sh
-cargo install --path . --locked
+npm install -g devdef
+devdef --version
 ```
 
-將 Cargo 的 bin 目錄加入 PATH，即可在任意目錄使用 `devdef`（通常是 `~/.cargo/bin`，Windows 為 `%USERPROFILE%\.cargo\bin`）。
+安裝後，即可從任意專案使用 `devdef`。支援 Windows、macOS、Linux 的 x64 和 ARM64。
+
+如果找不到指令，請重新開啟終端，並確認 npm 的全域執行檔目錄已加入 PATH。
+
+更新工具：
+
+```sh
+npm install -g devdef@latest
+```
+
+移除工具：
+
+```sh
+npm uninstall -g devdef
+```
+
+更新或移除工具都會保留個人規則庫。
 
 ## 開始使用
 

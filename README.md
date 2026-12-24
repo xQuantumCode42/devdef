@@ -6,13 +6,32 @@ Maintain personal development rules in Markdown and sync them to Codex, Claude C
 
 ## Install
 
-Install [Rust](https://www.rust-lang.org/tools/install), then run this from the DevDef source directory:
+Install [Node.js 22 or newer](https://nodejs.org/en/download), which includes npm. You do not need Rust or the DevDef source code.
+
+Run this from any directory:
 
 ```sh
-cargo install --path . --locked
+npm install -g devdef
+devdef --version
 ```
 
-Add Cargo’s bin directory to PATH to use `devdef` from any directory (usually `~/.cargo/bin`, or `%USERPROFILE%\.cargo\bin` on Windows).
+You can now use `devdef` from any project. Windows, macOS, and Linux packages support x64 and ARM64.
+
+If the command is not found, reopen your terminal and check that npm’s global executable directory is on PATH.
+
+To update:
+
+```sh
+npm install -g devdef@latest
+```
+
+To uninstall:
+
+```sh
+npm uninstall -g devdef
+```
+
+Updating or uninstalling the tool keeps your personal rule library.
 
 ## Get started
 
