@@ -7,9 +7,10 @@ function validate(root, localKey) {
   const cargo = fs.readFileSync(path.join(root, 'Cargo.toml'), 'utf8');
   const version = cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
   if (version !== pkg.version) throw new Error('Cargo and npm versions must match');
+  if (pkg.license !== 'MIT' || cargo.match(/^license\s*=\s*"([^"]+)"/m)?.[1] !== 'MIT') throw new Error('Cargo and npm licenses must both be MIT');
   const lock = fs.readFileSync(path.join(root, 'Cargo.lock'), 'utf8');
   if (lock.match(/\[\[package\]\]\s+name = "devdef"\s+version = "([^"]+)"/)?.[1] !== pkg.version) throw new Error('Cargo.lock and npm versions must match');
-  for (const file of ['npm/bin/devdef.cjs', 'npm/platforms.json', 'README.md', 'readme-zh.md']) {
+  for (const file of ['npm/bin/devdef.cjs', 'npm/platforms.json', 'README.md', 'readme-zh.md', 'LICENSE']) {
     const target = path.join(root, file);
     if (!fs.existsSync(target) || !fs.lstatSync(target).isFile() || fs.statSync(target).size === 0) throw new Error(`Missing package file: ${file}`);
   }

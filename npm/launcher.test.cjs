@@ -27,12 +27,12 @@ test('resolves every supported platform and rejects unsupported/missing binaries
 });
 test('release validation refuses missing targets and inconsistent versions', t => {
   const root = fixture(t);
-  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ version: '0.2.0' }));
-  fs.writeFileSync(path.join(root, 'Cargo.toml'), 'version = "0.2.0"\n');
+  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ version: '0.2.0', license: 'MIT' }));
+  fs.writeFileSync(path.join(root, 'Cargo.toml'), 'version = "0.2.0"\nlicense = "MIT"\n');
   fs.writeFileSync(path.join(root, 'Cargo.lock'), '[[package]]\nname = "devdef"\nversion = "0.2.0"\n');
   fs.mkdirSync(path.join(root, 'npm/bin'), { recursive: true });
   fs.writeFileSync(path.join(root, 'npm/bin/devdef.cjs'), '#!/usr/bin/env node\n');
-  for (const file of ['npm/platforms.json', 'README.md', 'readme-zh.md']) fs.writeFileSync(path.join(root, file), 'fixture');
+  for (const file of ['npm/platforms.json', 'README.md', 'readme-zh.md', 'LICENSE']) fs.writeFileSync(path.join(root, file), 'fixture');
   for (const [key, value] of Object.entries(platforms)) {
     assert.throws(() => validate(root), /Missing native/);
     const binary = path.join(root, 'native', key, value.file);
@@ -51,6 +51,14 @@ test('release validation refuses missing targets and inconsistent versions', t =
   fs.unlinkSync(path.join(root, 'readme-zh.md'));
   assert.throws(() => validate(root), /Missing package file: readme-zh.md/);
   fs.writeFileSync(path.join(root, 'readme-zh.md'), 'fixture');
+  fs.unlinkSync(path.join(root, 'LICENSE'));
+  assert.throws(() => validate(root), /Missing package file: LICENSE/);
+  fs.writeFileSync(path.join(root, 'LICENSE'), 'fixture');
+  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ version: '0.2.0', license: 'UNLICENSED' }));
+  assert.throws(() => validate(root), /licenses must both be MIT/);
+  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ version: '0.2.0', license: 'MIT' }));
+  fs.writeFileSync(path.join(root, 'Cargo.toml'), 'version = "0.2.0"\nlicense = "UNLICENSED"\n');
+  assert.throws(() => validate(root), /licenses must both be MIT/);
   fs.writeFileSync(path.join(root, 'Cargo.toml'), 'version = "0.1.0"\n');
   assert.throws(() => validate(root), /versions must match/);
 });

@@ -34,7 +34,7 @@ try {
   }
   fs.cpSync(path.join(root, 'npm'), path.join(stage, 'npm'), { recursive: true, filter: source => !source.endsWith('.test.cjs') });
   fs.chmodSync(path.join(stage, 'npm/bin/devdef.cjs'), 0o755);
-  for (const file of ['README.md', 'readme-zh.md']) fs.copyFileSync(path.join(root, file), path.join(stage, file));
+  for (const file of ['README.md', 'readme-zh.md', 'LICENSE']) fs.copyFileSync(path.join(root, file), path.join(stage, file));
   delete pkg.scripts;
   if (local) {
     pkg.private = true;

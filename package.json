@@ -1,6 +1,7 @@
 {
   "name": "devdef",
   "version": "0.2.0",
+  "license": "MIT",
   "description": "Sync personal Markdown conventions across coding agents",
   "bin": {
     "devdef": "npm/bin/devdef.cjs"
@@ -16,7 +17,8 @@
     "npm/bin/",
     "npm/platforms.json",
     "native/",
-    "readme-zh.md"
+    "readme-zh.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "node --test npm/*.test.cjs",
